@@ -8,6 +8,7 @@ src-tauri/icons/
 package-lock.json
 AGENTS.md
 .agents/
+.claude/
 .cursor/
 docs/plans/
 docs/standards/
