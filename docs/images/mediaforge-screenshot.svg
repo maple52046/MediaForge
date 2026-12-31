@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Rendered mockup of the MediaForge desktop window (dark theme, 1200x780 default size).
+  Layout, dimensions, labels, and colours follow app/lib/src/prototype_screen.dart and
+  mf_tokens.dart. Regenerate docs/images/mediaforge-screenshot.png with
+  scripts/render-readme-screenshot.sh.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="900" viewBox="0 0 1320 900"
+     font-family="Inter, 'Noto Sans', 'Liberation Sans', sans-serif">
+  <defs>
+    <linearGradient id="backdrop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B2130"/>
+      <stop offset="1" stop-color="#090A0D"/>
+    </linearGradient>
+    <radialGradient id="backdrop-glow" cx="0.72" cy="0.1" r="0.7">
+      <stop offset="0" stop-color="#7C5CFC" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#7C5CFC" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="window-shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="22"/>
+      <feOffset dy="18"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.6"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="window-clip"><rect x="60" y="60" width="1200" height="780" rx="12"/></clipPath>
+    <clipPath id="preview-clip"><rect x="80" y="128" width="800" height="534" rx="10"/></clipPath>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141A3A"/>
+      <stop offset="0.55" stop-color="#4D3A8C"/>
+      <stop offset="0.8" stop-color="#C96C5C"/>
+      <stop offset="1" stop-color="#F0B06A"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8A5C6E"/>
+      <stop offset="1" stop-color="#1A1830"/>
+    </linearGradient>
+    <linearGradient id="ridge-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B2F66"/>
+      <stop offset="1" stop-color="#2A2250"/>
+    </linearGradient>
+    <linearGradient id="ridge-near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1C1736"/>
+      <stop offset="1" stop-color="#110E22"/>
+    </linearGradient>
+  </defs>
+
+  <!-- presentation backdrop -->
+  <rect width="1320" height="900" fill="url(#backdrop)"/>
+  <rect width="1320" height="900" fill="url(#backdrop-glow)"/>
+
+  <!-- window -->
+  <g filter="url(#window-shadow)">
+    <rect x="60" y="60" width="1200" height="780" rx="12" fill="#0B0D10"/>
+  </g>
+  <g clip-path="url(#window-clip)">
+    <!-- header -->
+    <rect x="60" y="60" width="1200" height="52" fill="#111419"/>
+    <line x1="60" y1="112.5" x2="1260" y2="112.5" stroke="#252A32"/>
+    <circle cx="80" cy="86" r="6" fill="#FF5F57"/>
+    <circle cx="100" cy="86" r="6" fill="#FEBC2E"/>
+    <circle cx="120" cy="86" r="6" fill="#28C840"/>
+    <rect x="144" y="73" width="26" height="26" rx="8" fill="#7C5CFC"/>
+    <path d="M153 79.5 L153 92.5 L164 86 Z" fill="#FFFFFF"/>
+    <text x="182" y="91" font-size="15" font-weight="700" fill="#F4F6F8" letter-spacing="-0.2">MediaForge</text>
+    <circle cx="1098" cy="86" r="3" fill="#7C5CFC"/>
+    <text x="1109" y="90" font-size="12" fill="#A2ABB8">Flutter app</text>
+    <text x="1244" y="90" font-size="13" fill="#F4F6F8" text-anchor="end">Settings</text>
+
+    <!-- preview surface -->
+    <rect x="80" y="128" width="800" height="534" rx="10" fill="#07080A" stroke="#252A32"/>
+    <g clip-path="url(#preview-clip)">
+      <!-- sample 16:9 frame, letterboxed -->
+      <rect x="80" y="170" width="800" height="450" fill="url(#sky)"/>
+      <circle cx="610" cy="505" r="46" fill="#FFD9A0" opacity="0.95"/>
+      <rect x="80" y="556" width="800" height="64" fill="url(#water)"/>
+      <ellipse cx="610" cy="590" rx="70" ry="22" fill="#FFD9A0" opacity="0.14"/>
+      <path d="M80 520 L180 455 L250 490 L330 430 L410 480 L470 445 L540 500 L620 470 L700 505 L780 450 L880 500 L880 556 L80 556 Z" fill="url(#ridge-far)"/>
+      <path d="M80 556 L160 528 L230 546 L310 522 L400 550 L480 530 L560 552 L640 534 L720 553 L800 532 L880 550 L880 556 L80 556 Z" fill="url(#ridge-near)"/>
+    </g>
+    <!-- preview pill -->
+    <rect x="92" y="140" width="150" height="22" rx="6" fill="#111419" fill-opacity="0.92" stroke="#252A32"/>
+    <text x="167" y="155" font-size="11" fill="#A2ABB8" text-anchor="middle">Native preview  ·  Fit</text>
+    <!-- centre play -->
+    <circle cx="480" cy="395" r="24" fill="#111419" fill-opacity="0.8"/>
+    <path d="M472 383 L472 407 L494 395 Z" fill="#F4F6F8"/>
+    <!-- preview controls -->
+    <rect x="92" y="610" width="776" height="40" rx="8" fill="#111419" fill-opacity="0.9" stroke="#252A32"/>
+    <path d="M110 623 L110 637 L122 630 Z" fill="#F4F6F8"/>
+    <text x="136" y="634" font-size="12" fill="#F4F6F8">00:01:08</text>
+    <text x="196" y="634" font-size="12" fill="#707A88">/  00:03:51</text>
+    <text x="856" y="634" font-size="12" fill="#F4F6F8" text-anchor="end">Volume  80%</text>
+
+    <!-- timeline panel -->
+    <rect x="80" y="678" width="800" height="142" rx="10" fill="#111419" stroke="#252A32"/>
+    <text x="96" y="703" font-size="13" font-weight="600" fill="#F4F6F8">Trim range</text>
+    <text x="864" y="702" font-size="11" fill="#A2ABB8" text-anchor="end">00:01:24 selected</text>
+    <rect x="108" y="754" width="744" height="6" rx="3" fill="#252A32"/>
+    <rect x="257" y="754" width="275" height="6" rx="3" fill="#7C5CFC"/>
+    <rect x="330" y="740" width="2" height="34" fill="#F4F6F8"/>
+    <rect x="251" y="743" width="12" height="28" rx="6" fill="#7C5CFC"/>
+    <rect x="525" y="742" width="14" height="30" rx="6" fill="#8D74FF"/>
+    <!-- time fields -->
+    <rect x="96.5" y="776.5" width="118" height="32" rx="8" fill="#0B0D10" stroke="#252A32"/>
+    <text x="106" y="788" font-size="9" fill="#707A88" letter-spacing="0.8">START</text>
+    <text x="106" y="802" font-size="12" fill="#F4F6F8">00:00:46</text>
+    <rect x="222.5" y="776.5" width="118" height="32" rx="8" fill="#0B0D10" stroke="#252A32"/>
+    <text x="232" y="788" font-size="9" fill="#707A88" letter-spacing="0.8">END</text>
+    <text x="232" y="802" font-size="12" fill="#F4F6F8">00:02:10</text>
+    <!-- compact actions -->
+    <rect x="534.5" y="777.5" width="78" height="30" rx="8" fill="#171B21" stroke="#252A32"/>
+    <text x="573.5" y="796" font-size="11" fill="#F4F6F8" text-anchor="middle">Set Start</text>
+    <rect x="616.5" y="777.5" width="70" height="30" rx="8" fill="#171B21" stroke="#252A32"/>
+    <text x="651.5" y="796" font-size="11" fill="#F4F6F8" text-anchor="middle">Set End</text>
+    <rect x="690.5" y="777.5" width="58" height="30" rx="8" fill="#171B21" stroke="#252A32"/>
+    <text x="719.5" y="796" font-size="11" fill="#F4F6F8" text-anchor="middle">Reset</text>
+    <rect x="752" y="777" width="112" height="31" rx="8" fill="#7C5CFC"/>
+    <text x="808" y="796" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">Play Selection</text>
+
+    <!-- conversion pane -->
+    <rect x="900" y="112" width="360" height="728" fill="#111419"/>
+    <line x1="900.5" y1="112" x2="900.5" y2="840" stroke="#252A32"/>
+    <text x="920" y="147" font-size="19" font-weight="700" fill="#F4F6F8">Export</text>
+    <text x="920" y="166" font-size="12" fill="#A2ABB8">Choose a format and destination</text>
+
+    <text x="920" y="194" font-size="10" fill="#707A88" letter-spacing="0.8">SOURCE</text>
+    <rect x="920.5" y="202.5" width="319" height="58" rx="8" fill="#171B21" stroke="#252A32"/>
+    <text x="932" y="224" font-size="12" font-weight="600" fill="#F4F6F8">trail-run_4k.mov</text>
+    <text x="932" y="242" font-size="10" fill="#A2ABB8">HEVC · AAC · 182.4 MB · 00:03:51</text>
+    <text x="1178" y="236" font-size="11" fill="#A2ABB8" text-anchor="end">Clear</text>
+    <text x="1228" y="236" font-size="11" fill="#F4F6F8" text-anchor="end">Replace</text>
+
+    <text x="920" y="284" font-size="10" fill="#707A88" letter-spacing="0.8">OUTPUT MODE</text>
+    <rect x="920.5" y="292.5" width="319" height="36" rx="8" fill="#0B0D10" stroke="#252A32"/>
+    <rect x="924" y="296" width="104" height="29" rx="6" fill="#171B21"/>
+    <text x="976" y="315" font-size="11" font-weight="600" fill="#F4F6F8" text-anchor="middle">Video + Audio</text>
+    <text x="1080" y="315" font-size="11" fill="#A2ABB8" text-anchor="middle">Video Only</text>
+    <text x="1184" y="315" font-size="11" fill="#A2ABB8" text-anchor="middle">Audio</text>
+
+    <g font-size="11">
+      <text x="920" y="356" fill="#A2ABB8">Container</text><text x="1240" y="356" fill="#F4F6F8" text-anchor="end">MP4</text>
+      <text x="920" y="378" fill="#A2ABB8">Video</text><text x="1240" y="378" fill="#F4F6F8" text-anchor="end">H.264 · Balanced</text>
+      <text x="920" y="400" fill="#A2ABB8">Audio</text><text x="1240" y="400" fill="#F4F6F8" text-anchor="end">AAC · 160 kbps</text>
+      <text x="920" y="422" fill="#A2ABB8">Playback speed</text><text x="1240" y="422" fill="#F4F6F8" text-anchor="end">Synchronized · 100%</text>
+      <text x="920" y="444" fill="#A2ABB8">Audio fades</text><text x="1240" y="444" fill="#F4F6F8" text-anchor="end">Off</text>
+    </g>
+
+    <text x="920" y="478" font-size="10" fill="#707A88" letter-spacing="0.8">VIDEO QUALITY</text>
+    <rect x="920.5" y="486.5" width="319" height="36" rx="8" fill="#0B0D10" stroke="#252A32"/>
+    <rect x="1028" y="490" width="104" height="29" rx="6" fill="#171B21"/>
+    <text x="976" y="509" font-size="11" fill="#A2ABB8" text-anchor="middle">Smaller</text>
+    <text x="1080" y="509" font-size="11" font-weight="600" fill="#F4F6F8" text-anchor="middle">Balanced</text>
+    <text x="1184" y="509" font-size="11" fill="#A2ABB8" text-anchor="middle">High</text>
+
+    <text x="920" y="556" font-size="10" fill="#707A88" letter-spacing="0.8">DESTINATION</text>
+    <text x="920" y="580" font-size="11" fill="#A2ABB8">~/Movies/MediaForge</text>
+    <text x="1240" y="580" font-size="11" fill="#F4F6F8" text-anchor="end">Choose folder</text>
+    <rect x="920.5" y="592.5" width="319" height="32" rx="8" fill="#0B0D10" stroke="#252A32"/>
+    <text x="932" y="613" font-size="12" fill="#F4F6F8">trail-run_4k.mp4</text>
+
+    <text x="920" y="772" font-size="11" fill="#707A88">Estimated size</text>
+    <text x="1240" y="772" font-size="11" fill="#A2ABB8" text-anchor="end">Depends on content</text>
+    <rect x="920" y="784" width="320" height="40" rx="8" fill="#7C5CFC"/>
+    <text x="1080" y="809" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Convert video + audio</text>
+  </g>
+</svg>

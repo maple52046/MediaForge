@@ -4,6 +4,11 @@ MediaForge is a focused macOS desktop application for probing, previewing,
 trimming, and converting one media file at a time. Rust calls FFmpeg libraries
 directly, while Flutter owns the desktop presentation and native preview.
 
+![MediaForge window: native preview, trim timeline, and export pane](docs/images/mediaforge-screenshot.png)
+
+*Rendered mockup of the dark-theme window at its default size; layout, labels,
+and colours match the Flutter application.*
+
 ## Development
 
 Requirements:
@@ -52,6 +57,13 @@ them with librsvg and ImageMagick 7 installed:
 
 ```bash
 bash scripts/generate-app-icons.sh
+```
+
+The README screenshot is rendered the same way from
+`docs/images/mediaforge-screenshot.svg` with the Inter font installed:
+
+```bash
+bash scripts/render-readme-screenshot.sh
 ```
 
 ## Reproducible media dependencies
