@@ -32,7 +32,9 @@ Before changing any artifact:
    precedent.
 4. Create or update the relevant manuscript under `docs/plans/manuscripts/`
    before implementation. Record the goal, scope, constraints, and verification
-   plan at a level proportional to the change.
+   plan at a level proportional to the change. Manuscripts are per-task working
+   files: the directory is ignored by git, and the commit message and diff are
+   the durable record.
 5. State any requested behavior that conflicts with a repository standard. Do
    not silently choose one over the other.
 

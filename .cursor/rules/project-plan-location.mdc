@@ -12,7 +12,8 @@ When creating or updating implementation plans for this codebase:
 
   `docs/plans/manuscripts/`
 
-- Use Markdown files.
+- Use Markdown files. The directory is git-ignored: manuscripts are per-task
+  working files, not committed artifacts.
 - File naming convention:
 
   `YYYYMMDD-<short-topic>.md`

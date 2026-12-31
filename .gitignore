@@ -147,3 +147,6 @@ docs/plans/manuscripts/*.md
 target/
 vendor/ffmpeg/
 src-tauri/gen/
+
+# Plan manuscripts are per-task working files, kept local
+docs/plans/manuscripts/
