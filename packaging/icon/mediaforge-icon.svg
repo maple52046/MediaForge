@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MediaForge application icon master.
+  Canvas 1024x1024; the rounded square follows Apple's macOS icon grid (824x824 at 100,100).
+  Regenerate every platform icon with scripts/generate-app-icons.sh.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1F2630"/>
+      <stop offset="1" stop-color="#0B0D10"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="0.5" cy="0.05" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4F6F8"/>
+      <stop offset="0.55" stop-color="#C5CED9"/>
+      <stop offset="1" stop-color="#9AA5B3"/>
+    </linearGradient>
+    <linearGradient id="billet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A994FF"/>
+      <stop offset="0.5" stop-color="#8D74FF"/>
+      <stop offset="1" stop-color="#6B48F0"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <clipPath id="plate-clip">
+      <rect x="100" y="100" width="824" height="824" rx="185"/>
+    </clipPath>
+  </defs>
+
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#plate)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#sheen)"/>
+
+  <g clip-path="url(#plate-clip)">
+  <g transform="translate(512 540) scale(1.12) translate(-512 -540)">
+    <!-- heat glow on the anvil face -->
+    <ellipse cx="548" cy="470" rx="230" ry="80" fill="#7C5CFC" opacity="0.45" filter="url(#glow)"/>
+
+    <!-- anvil drop shadow -->
+    <path fill="#000000" opacity="0.45" filter="url(#shadow)"
+      d="M170 490 L310 466 L770 466 Q790 469 790 489 L790 544 Q790 559 775 559 L680 559 L660 614 L660 674 L740 674 Q752 674 752 686 L752 749 Q752 762 739 762 L341 762 Q328 762 328 749 L328 686 Q328 674 340 674 L420 674 L420 614 L400 559 L310 562 L170 518 Z"/>
+
+    <!-- anvil -->
+    <path fill="url(#steel)"
+      d="M170 476 L310 452 L770 452 Q790 455 790 475 L790 530 Q790 545 775 545 L680 545 L660 600 L660 660 L740 660 Q752 660 752 672 L752 735 Q752 748 739 748 L341 748 Q328 748 328 735 L328 672 Q328 660 340 660 L420 660 L420 600 L400 545 L310 548 L170 504 Z"/>
+    <!-- face highlight -->
+    <path fill="#FFFFFF" opacity="0.55" d="M312 452 L768 452 L768 466 L318 466 Z"/>
+
+    <!-- forged play billet -->
+    <path fill="#7C5CFC" opacity="0.9" filter="url(#glow)" d="M452 216 L452 436 L672 326 Z"/>
+    <path fill="url(#billet)" d="M452 216 L452 436 L672 326 Z"/>
+    <path fill="#FFFFFF" opacity="0.35" d="M452 216 L672 326 L452 326 Z"/>
+
+    <!-- sparks -->
+    <path fill="#E9E2FF" d="M720 258 l10 24 24 10 -24 10 -10 24 -10 -24 -24 -10 24 -10 Z"/>
+    <path fill="#C9BDFF" opacity="0.9" d="M766 352 l7 16 16 7 -16 7 -7 16 -7 -16 -16 -7 16 -7 Z"/>
+    <circle cx="380" cy="262" r="9" fill="#E9E2FF" opacity="0.85"/>
+  </g>
+  </g>
+</svg>

@@ -43,6 +43,17 @@ backend:
 cargo test -p mediaforge-ffmpeg --test transcode -- --ignored
 ```
 
+## Application icon
+
+The icon master is `packaging/icon/mediaforge-icon.svg`. The macOS asset
+catalog PNGs and the Windows `app_icon.ico` are generated from it and
+committed, so builds need no rasterizer. After editing the master, regenerate
+them with librsvg and ImageMagick 7 installed:
+
+```bash
+bash scripts/generate-app-icons.sh
+```
+
 ## Reproducible media dependencies
 
 Build FFmpeg 9.0.1 from the pinned submodule and install the LGPL shared
