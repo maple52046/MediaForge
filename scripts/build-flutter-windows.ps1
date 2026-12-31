@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-Builds the Windows x64 release bundle of MediaForge and zips it under target/release/bundle/windows.
+Builds the Windows x64 release bundle of MediaForge, adds the license notices, and zips it under target/release/bundle/windows.
 
 .DESCRIPTION
 Run from PowerShell on Windows after scripts/build-media-deps-windows.sh has produced
@@ -79,11 +79,35 @@ if ($MissingLibraries) {
     throw "The bundle lacks media libraries: $($MissingLibraries -join ', ')"
 }
 
-$Version = (Select-String -Path (Join-Path $ProjectDir 'Cargo.toml') -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
+$VersionMatch = Select-String -Path (Join-Path $ProjectDir 'Cargo.toml') -Pattern '^version = "([^"]+)"' | Select-Object -First 1
+if (-not $VersionMatch) { throw 'Cargo.toml has no workspace version line.' }
+$Version = $VersionMatch.Matches[0].Groups[1].Value
+$StageDir = Join-Path $BundleDir 'MediaForge'
+$LicensesDir = Join-Path $StageDir 'licenses'
 New-Item -ItemType Directory -Force -Path $BundleDir | Out-Null
+if (Test-Path $StageDir) { Remove-Item -Recurse -Force $StageDir }
+Copy-Item -Recurse -Path $ReleaseDir -Destination $StageDir
+
+# Constraint: the bundle redistributes LGPL FFmpeg and LAME, so it carries the same notices and
+# license texts as the macOS application bundle.
+New-Item -ItemType Directory -Force -Path $LicensesDir | Out-Null
+Copy-Item (Join-Path $ProjectDir 'THIRD_PARTY_NOTICES.md') $StageDir
+Copy-Item (Join-Path $ProjectDir 'LICENSE') (Join-Path $LicensesDir 'MediaForge-LICENSE')
+foreach ($Name in 'Flutter', 'Dart', 'Lineicons', 'media-kit') {
+    Copy-Item (Join-Path $ProjectDir "packaging\licenses\$Name-LICENSE") $LicensesDir
+}
+Copy-Item (Join-Path $AppDir 'rust_builder\cargokit\LICENSE') (Join-Path $LicensesDir 'Cargokit-LICENSE')
+Copy-Item -Recurse (Join-Path $FfmpegDir 'share\licenses\ffmpeg') $LicensesDir
+Copy-Item -Recurse (Join-Path $FfmpegDir 'share\licenses\lame') $LicensesDir
+
+# Intent: release artifacts exclude synthetic media used only by integration tests even though
+# Flutter's shared asset manifest includes that fixture path.
+$FixturesDir = Join-Path $StageDir 'data\flutter_assets\test\fixtures'
+if (Test-Path $FixturesDir) { Remove-Item -Recurse -Force $FixturesDir }
+
 $Archive = Join-Path $BundleDir "MediaForge_${Version}_x64.zip"
 if (Test-Path $Archive) { Remove-Item $Archive }
-Compress-Archive -Path (Join-Path $ReleaseDir '*') -DestinationPath $Archive
+Compress-Archive -Path (Join-Path $StageDir '*') -DestinationPath $Archive
 
-Write-Host "Windows bundle: $ReleaseDir"
+Write-Host "Windows bundle: $StageDir"
 Write-Host "Archive: $Archive"

@@ -78,9 +78,13 @@ pub(crate) fn apply_quality(
             codec::Flags::QSCALE
         }
         Some(H264Platform::MediaFoundation) => {
-            // Constraint: Media Foundation ignores the generic global quality; its own quality
-            // rate control is the only bitrate-free mode shared by the software and hardware
-            // transforms.
+            // Constraint: FFmpeg forwards a positive `global_quality` to Media Foundation as a
+            // fixed encode QP, not as this 0-100 quality scale, so the quality rate control of
+            // the synchronous software transform that `h264_mf` selects by default is the only
+            // bitrate-free control available here.
+            // Risk: `h264_mf` still hands FFmpeg's default 200 kb/s bitrate to the transform
+            // and does not check that the quality mode was accepted; a transform that rejects
+            // it encodes at that bitrate without reporting an error.
             options.set("rate_control", "quality");
             options.set("quality", &media_foundation_quality(quality).to_string());
             codec::Flags::empty()

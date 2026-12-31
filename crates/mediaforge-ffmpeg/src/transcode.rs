@@ -921,19 +921,11 @@ fn rename_without_replacement(source: &Path, destination: &Path) -> Result<(), M
     reason = "std::fs::rename always replaces an existing destination on Windows"
 )]
 fn rename_without_replacement(source: &Path, destination: &Path) -> Result<(), MediaError> {
-    use std::os::windows::ffi::OsStrExt;
-
     use windows_sys::Win32::Foundation::{ERROR_ALREADY_EXISTS, ERROR_FILE_EXISTS};
     use windows_sys::Win32::Storage::FileSystem::MoveFileExW;
 
-    let wide = |path: &Path| {
-        path.as_os_str()
-            .encode_wide()
-            .chain(std::iter::once(0))
-            .collect::<Vec<u16>>()
-    };
-    let wide_source = wide(source);
-    let wide_destination = wide(destination);
+    let wide_source = verbatim_wide_path(source)?;
+    let wide_destination = verbatim_wide_path(destination)?;
     // SAFETY: both buffers are NUL-terminated UTF-16 strings that outlive the call, and an
     // empty flag set requests a same-volume move that fails instead of replacing a file.
     let moved = unsafe { MoveFileExW(wide_source.as_ptr(), wide_destination.as_ptr(), 0) };
@@ -950,6 +942,38 @@ fn rename_without_replacement(source: &Path, destination: &Path) -> Result<(), M
         }
         _ => Err(MediaError::DiskWriteFailed(error.to_string())),
     }
+}
+
+/// Encodes `path` as a NUL-terminated UTF-16 string that `MoveFileExW` accepts at any length.
+///
+/// # Errors
+///
+/// Returns [`MediaError::DiskWriteFailed`] when the current directory needed to absolutize a
+/// relative path cannot be read.
+#[cfg(windows)]
+fn verbatim_wide_path(path: &Path) -> Result<Vec<u16>, MediaError> {
+    use std::os::windows::ffi::OsStrExt;
+
+    // Constraint: raw Win32 calls reject paths at or beyond MAX_PATH (260) unless they carry
+    // the verbatim prefix that std adds only for its own filesystem calls.
+    const MAX_PATH: usize = 260;
+    let absolute = std::path::absolute(path)
+        .map_err(|error| MediaError::DiskWriteFailed(error.to_string()))?;
+    let mut wide: Vec<u16> = absolute.as_os_str().encode_wide().collect();
+    let verbatim_prefix: Vec<u16> = r"\\?\".encode_utf16().collect();
+    let unc_prefix: Vec<u16> = r"\\".encode_utf16().collect();
+    if wide.len() >= MAX_PATH && !wide.starts_with(&verbatim_prefix) {
+        let mut prefixed = verbatim_prefix.clone();
+        if wide.starts_with(&unc_prefix) {
+            prefixed.extend(r"UNC\".encode_utf16());
+            prefixed.extend_from_slice(&wide[unc_prefix.len()..]);
+        } else {
+            prefixed.extend_from_slice(&wide);
+        }
+        wide = prefixed;
+    }
+    wide.push(0);
+    Ok(wide)
 }
 
 #[cfg(not(any(
@@ -1012,6 +1036,24 @@ mod tests {
         let fast = PlaybackRate::new(400).unwrap_or_else(|error| panic!("{error}"));
         assert_eq!(audio_tempo_filter(slow), "atempo=0.500000,atempo=0.500000");
         assert_eq!(audio_tempo_filter(fast), "atempo=2.000000,atempo=2.000000");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn long_windows_paths_gain_the_verbatim_prefix() {
+        let short = verbatim_wide_path(Path::new(r"C:\media\out.mp4"))
+            .unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(short.last(), Some(&0));
+        assert!(!String::from_utf16_lossy(&short[..4]).starts_with(r"\\?\"));
+
+        let long_name = "a".repeat(300);
+        let long = verbatim_wide_path(Path::new(&format!(r"C:\media\{long_name}.mp4")))
+            .unwrap_or_else(|error| panic!("{error}"));
+        assert!(String::from_utf16_lossy(&long).starts_with(r"\\?\C:\media\"));
+
+        let unc = verbatim_wide_path(Path::new(&format!(r"\\nas\share\{long_name}.mp4")))
+            .unwrap_or_else(|error| panic!("{error}"));
+        assert!(String::from_utf16_lossy(&unc).starts_with(r"\\?\UNC\nas\share\"));
     }
 
     #[test]

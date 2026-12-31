@@ -97,13 +97,16 @@ The dependency script installs LGPL FFmpeg 9.0.1 and LAME DLLs into
 `vendor/ffmpeg/windows-x64`, enables Media Foundation for H.264 encoding, and
 refuses any DLL that imports a MinGW runtime library. The build script sets
 `FFMPEG_DIR` and `LIBCLANG_PATH`, runs `flutter build windows --release`, checks
-that every media DLL sits beside `mediaforge.exe`, and writes
+that every media DLL sits beside `mediaforge.exe`, stages the bundle with the
+third-party notices and license texts under
+`target/release/bundle/windows/MediaForge`, and writes
 `target/release/bundle/windows/MediaForge_0.2.2_x64.zip`.
 
 Run the Rust gates on Windows with the same environment the build script sets:
 
 ```powershell
 $env:FFMPEG_DIR = "$PWD\vendor\ffmpeg\windows-x64"
+$env:LIBCLANG_PATH = "$env:ProgramFiles\LLVM\bin"
 $env:PATH = "$env:FFMPEG_DIR\bin;$env:PATH"
 cargo fmt --check
 cargo clippy --all-targets --all-features -- -D warnings
