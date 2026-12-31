@@ -20,4 +20,4 @@ When writing or modifying Rust code, follow:
 
 Validate with `cargo fmt --check`,
 `cargo clippy --all-targets --all-features -- -D warnings`, and `cargo test`
-before committing once the Cargo workspace exists.
+before committing.

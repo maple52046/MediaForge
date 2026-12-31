@@ -2,8 +2,8 @@
 name: develop-by-standards
 description: >-
   Apply MediaForge's mandatory development gates before, during, and after any
-  change to source code, tests, configuration, scripts, documentation, plans,
-  or agent tooling. Use for every artifact-changing task.
+  change to a repository artifact (source, tests, configuration, scripts,
+  documentation, plans, agent tooling). Use for every artifact-changing task.
 ---
 
 # Develop by Standards — Cursor Entry

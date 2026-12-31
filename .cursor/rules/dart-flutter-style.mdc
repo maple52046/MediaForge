@@ -1,0 +1,19 @@
+---
+description: When writing or modifying Dart or Flutter code, follow the project's style and architecture standards.
+globs: app/**/*.dart,app/pubspec.yaml,app/analysis_options.yaml
+alwaysApply: false
+---
+
+# Dart & Flutter Style & Architecture
+
+When writing or modifying Dart or Flutter code, follow:
+
+- [`docs/standards/dart-flutter-style.md`](../../docs/standards/dart-flutter-style.md):
+  Flutter stays at the presentation edge; strict analysis, exact package
+  versions, centralized design tokens, accessibility, and generated bridge
+  drift checks are binding.
+- [`docs/standards/architecture.md`](../../docs/standards/architecture.md): the
+  Clean Architecture dependency rule — Flutter is an outer adapter and never
+  imports media policy or bridge types into the domain.
+
+Validate with `bash scripts/verify-flutter.sh` before committing.
