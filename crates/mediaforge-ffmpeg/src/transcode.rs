@@ -4,14 +4,14 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
-use ffmpeg::{
-    codec, color, encoder, filter, format, frame, media, software, Dictionary, Packet, Rational,
-};
+use ffmpeg::{codec, color, encoder, filter, format, frame, media, software, Packet, Rational};
 use ffmpeg_next as ffmpeg;
 use mediaforge_core::{
     AudioFade, Cancellation, MediaError, OutputMode, PlaybackRate, ProgressObserver,
     ProgressUpdate, TranscodeRequest, TrimRange, VideoQuality,
 };
+
+use crate::video_encoder;
 
 static TEMPORARY_OUTPUT_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
@@ -205,12 +205,8 @@ fn validate_paths(request: &TranscodeRequest) -> Result<(), MediaError> {
 }
 
 fn validate_encoders(mode: OutputMode) -> Result<(), MediaError> {
-    if matches!(mode, OutputMode::VideoWithAudio | OutputMode::VideoOnly)
-        && encoder::find_by_name("h264_videotoolbox").is_none()
-    {
-        return Err(MediaError::EncoderUnavailable(
-            "h264_videotoolbox".to_owned(),
-        ));
+    if matches!(mode, OutputMode::VideoWithAudio | OutputMode::VideoOnly) {
+        video_encoder::require_h264_encoder()?;
     }
     let audio_encoder = match mode {
         OutputMode::VideoWithAudio => Some("aac"),
@@ -292,8 +288,7 @@ impl VideoTranscoder {
             .and_then(|context| context.decoder().video())
             .map_err(|error| MediaError::DecodeFailed(error.to_string()))?;
         decoder.set_time_base(input.time_base());
-        let codec = encoder::find_by_name("h264_videotoolbox")
-            .ok_or_else(|| MediaError::EncoderUnavailable("h264_videotoolbox".to_owned()))?;
+        let codec = video_encoder::require_h264_encoder()?;
         let source_frame_rate = valid_frame_rate(input.avg_frame_rate());
         // Domain Mapping: scaled cadence changes PTS spacing while every decoded frame is encoded.
         let frame_rate = scaled_frame_rate(source_frame_rate, playback_rate)?;
@@ -320,19 +315,15 @@ impl VideoTranscoder {
         video_encoder.set_color_transfer_characteristic(decoder.color_transfer_characteristic());
         video_encoder.set_frame_rate(Some(frame_rate));
         video_encoder.set_time_base(encoder_time_base);
-        // Constraint: VideoToolbox treats `rc_max_rate` as a competing rate-control mode.
-        video_encoder.set_global_quality(videotoolbox_global_quality(quality));
         video_encoder.set_gop(two_second_gop(frame_rate));
-        let mut encoder_flags = codec::Flags::QSCALE;
+        let quality_control = video_encoder::apply_quality(&mut video_encoder, quality);
+        let mut encoder_flags = quality_control.flags;
         if global_header {
             encoder_flags |= codec::Flags::GLOBAL_HEADER;
         }
         video_encoder.set_flags(encoder_flags);
-        let mut options = Dictionary::new();
-        // Constraint: permit Apple's VideoToolbox fallback without substituting a GPL encoder.
-        options.set("allow_sw", "1");
         let video_encoder = video_encoder
-            .open_as_with(codec, options)
+            .open_as_with(codec, quality_control.options)
             .map_err(|error| MediaError::EncoderUnavailable(error.to_string()))?;
         output_stream.set_time_base(encoder_time_base);
         output_stream.set_parameters(&video_encoder);
@@ -793,18 +784,6 @@ fn audio_tempo_filter(playback_rate: PlaybackRate) -> String {
         .join(",")
 }
 
-fn videotoolbox_quality(quality: VideoQuality) -> i32 {
-    match quality {
-        VideoQuality::Smaller => 35,
-        VideoQuality::Balanced => 45,
-        VideoQuality::High => 55,
-    }
-}
-
-fn videotoolbox_global_quality(quality: VideoQuality) -> i32 {
-    videotoolbox_quality(quality).saturating_mul(ffmpeg::ffi::FF_QP2LAMBDA)
-}
-
 #[allow(
     unsafe_code,
     reason = "ffmpeg-next does not expose sws_setColorspaceDetails"
@@ -936,7 +915,49 @@ fn rename_without_replacement(source: &Path, destination: &Path) -> Result<(), M
     }
 }
 
-#[cfg(not(any(target_vendor = "apple", target_os = "linux", target_os = "redox")))]
+#[cfg(windows)]
+#[allow(
+    unsafe_code,
+    reason = "std::fs::rename always replaces an existing destination on Windows"
+)]
+fn rename_without_replacement(source: &Path, destination: &Path) -> Result<(), MediaError> {
+    use std::os::windows::ffi::OsStrExt;
+
+    use windows_sys::Win32::Foundation::{ERROR_ALREADY_EXISTS, ERROR_FILE_EXISTS};
+    use windows_sys::Win32::Storage::FileSystem::MoveFileExW;
+
+    let wide = |path: &Path| {
+        path.as_os_str()
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect::<Vec<u16>>()
+    };
+    let wide_source = wide(source);
+    let wide_destination = wide(destination);
+    // SAFETY: both buffers are NUL-terminated UTF-16 strings that outlive the call, and an
+    // empty flag set requests a same-volume move that fails instead of replacing a file.
+    let moved = unsafe { MoveFileExW(wide_source.as_ptr(), wide_destination.as_ptr(), 0) };
+    if moved != 0 {
+        return Ok(());
+    }
+    let error = std::io::Error::last_os_error();
+    match error
+        .raw_os_error()
+        .and_then(|code| u32::try_from(code).ok())
+    {
+        Some(ERROR_ALREADY_EXISTS | ERROR_FILE_EXISTS) => {
+            Err(MediaError::OutputExists(destination.to_path_buf()))
+        }
+        _ => Err(MediaError::DiskWriteFailed(error.to_string())),
+    }
+}
+
+#[cfg(not(any(
+    target_vendor = "apple",
+    target_os = "linux",
+    target_os = "redox",
+    windows
+)))]
 fn rename_without_replacement(source: &Path, destination: &Path) -> Result<(), MediaError> {
     fs::hard_link(source, destination).map_err(|error| {
         if error.kind() == std::io::ErrorKind::AlreadyExists {
@@ -991,17 +1012,6 @@ mod tests {
         let fast = PlaybackRate::new(400).unwrap_or_else(|error| panic!("{error}"));
         assert_eq!(audio_tempo_filter(slow), "atempo=0.500000,atempo=0.500000");
         assert_eq!(audio_tempo_filter(fast), "atempo=2.000000,atempo=2.000000");
-    }
-
-    #[test]
-    fn video_quality_maps_to_calibrated_videotoolbox_values() {
-        assert_eq!(videotoolbox_quality(VideoQuality::Smaller), 35);
-        assert_eq!(videotoolbox_quality(VideoQuality::Balanced), 45);
-        assert_eq!(videotoolbox_quality(VideoQuality::High), 55);
-        assert_eq!(
-            videotoolbox_global_quality(VideoQuality::Balanced),
-            45 * ffmpeg::ffi::FF_QP2LAMBDA
-        );
     }
 
     #[test]

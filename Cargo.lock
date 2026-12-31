@@ -576,6 +576,7 @@ dependencies = [
  "mediaforge-core",
  "rustix",
  "tempfile",
+ "windows-sys",
 ]
 
 [[package]]

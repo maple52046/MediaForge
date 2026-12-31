@@ -71,6 +71,45 @@ The artifacts are written to
 `target/release/bundle/macos/MediaForge.app` and
 `target/release/bundle/dmg/MediaForge_0.2.2_aarch64.dmg`.
 
+## Windows build
+
+Windows builds run on a Windows x64 host. Requirements:
+
+- Visual Studio 2022 with the "Desktop development with C++" workload
+- Flutter 3.47.0 with Dart 3.13.0
+- Rust 1.88.0 (`x86_64-pc-windows-msvc`) with `rustfmt` and `clippy` via rustup
+- LLVM (`winget install LLVM.LLVM`) for the FFmpeg binding generator
+- MSYS2 with the UCRT64 toolchain:
+  `pacman -S --needed make diffutils pkg-config mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-binutils`
+
+Build the media dependencies from an MSYS2 UCRT64 shell, then the application
+from PowerShell:
+
+```bash
+bash scripts/build-media-deps-windows.sh
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-flutter-windows.ps1
+```
+
+The dependency script installs LGPL FFmpeg 9.0.1 and LAME DLLs into
+`vendor/ffmpeg/windows-x64`, enables Media Foundation for H.264 encoding, and
+refuses any DLL that imports a MinGW runtime library. The build script sets
+`FFMPEG_DIR` and `LIBCLANG_PATH`, runs `flutter build windows --release`, checks
+that every media DLL sits beside `mediaforge.exe`, and writes
+`target/release/bundle/windows/MediaForge_0.2.2_x64.zip`.
+
+Run the Rust gates on Windows with the same environment the build script sets:
+
+```powershell
+$env:FFMPEG_DIR = "$PWD\vendor\ffmpeg\windows-x64"
+$env:PATH = "$env:FFMPEG_DIR\bin;$env:PATH"
+cargo fmt --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test
+```
+
 See [Third-party notices](THIRD_PARTY_NOTICES.md) and
 [macOS distribution](docs/distribution/macos.md) for licensing, clean-machine
 verification, signing, and notarization guidance.

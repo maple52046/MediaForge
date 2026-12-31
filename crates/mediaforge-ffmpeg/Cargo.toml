@@ -14,7 +14,12 @@ ffmpeg-next = { version = "9.0.0", default-features = false, features = [
   "software-scaling",
 ] }
 mediaforge-core.workspace = true
+
+[target.'cfg(any(target_vendor = "apple", target_os = "linux", target_os = "redox"))'.dependencies]
 rustix.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
 
 [dev-dependencies]
 tempfile = "3"
